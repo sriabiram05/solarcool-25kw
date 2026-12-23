@@ -13,11 +13,77 @@
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0d0c0b" id="meta-theme-color">
 </head>
-<body>
+<body class="auth-locked">
+  <script>
+    (function () {
+      var t = localStorage.getItem('solarcool_theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('solarcool_fb_refresh')) {
+        document.body.classList.remove('auth-locked');
+      }
+    })();
+  </script>
 
   <!-- Ambient Background Glow -->
   <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
   <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- Full-Screen Private Family Login Gate (Hides entire dashboard until signed in) -->
+  <div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="auth-gate-card">
+      <div class="auth-gate-logo">
+        <svg class="brand-logo" viewBox="0 0 100 100" fill="none">
+          <g stroke="url(#sc-gate-sun)" stroke-width="3.2" stroke-linecap="round">
+            <line x1="50" y1="5" x2="50" y2="15"/>
+            <line x1="50" y1="85" x2="50" y2="95"/>
+            <line x1="5" y1="50" x2="15" y2="50"/>
+            <line x1="85" y1="50" x2="95" y2="50"/>
+            <line x1="18" y1="18" x2="25" y2="25"/>
+            <line x1="75" y1="75" x2="82" y2="82"/>
+            <line x1="18" y1="82" x2="25" y2="75"/>
+            <line x1="75" y1="25" x2="82" y2="18"/>
+          </g>
+          <g class="brand-blades">
+            <path d="M50 50 C47 34, 37 23, 52 19 C58 26, 56 40, 50 50 Z" fill="#ff6b2b"/>
+            <path d="M50 50 C66 47, 77 37, 81 52 C74 58, 60 56, 50 50 Z" fill="#ff9e44"/>
+            <path d="M50 50 C53 66, 63 77, 48 81 C42 74, 44 60, 50 50 Z" fill="#ff6b2b"/>
+            <path d="M50 50 C34 53, 23 63, 19 48 C26 42, 40 44, 50 50 Z" fill="#ff9e44"/>
+          </g>
+          <circle cx="50" cy="50" r="8" fill="var(--surface-card-solid)" stroke="#ff6b2b" stroke-width="2.5"/>
+          <defs>
+            <linearGradient id="sc-gate-sun" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffb347"/>
+              <stop offset="100%" stop-color="#ff5a1f"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <span class="auth-gate-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        PRIVATE FAMILY LOGIN
+      </span>
+      <h1 class="auth-gate-title" id="auth-gate-title">SolarCool <strong>25kW</strong></h1>
+      <p class="auth-gate-sub">Sign in once on this device to unlock your private inverter cooling dashboard.</p>
+
+      <form id="auth-gate-form" class="auth-gate-form" autocomplete="off">
+        <div class="field-group">
+          <label for="gate-email">Family Account Email</label>
+          <input type="email" id="gate-email" placeholder="Enter your email" required autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label for="gate-password">Password</label>
+          <input type="password" id="gate-password" placeholder="Enter your password" required autocomplete="off">
+        </div>
+
+        <div class="auth-gate-error" id="gate-error" style="display: none;"></div>
+
+        <button type="submit" id="btn-gate-signin" class="btn-primary auth-gate-btn">Sign In &amp; Unlock</button>
+      </form>
+
+      <p class="auth-gate-foot">Protected by Google Firebase &bull; Your password is never saved on this device.</p>
+    </div>
+  </div>
 
   <!-- Top Navigation Header -->
   <header class="app-header">
@@ -596,7 +662,7 @@
               <strong class="val-danger" id="thresh-alert-val">62°C</strong>
             </div>
             <input type="range" class="modern-range" id="thresh-alert-slider" min="55" max="80" value="62" step="1">
-            <small>Triggers urgent Telegram alarm + 100% safety override.</small>
+            <small>Triggers urgent pop-up alarm + 100% safety override.</small>
           </div>
         </div>
 
@@ -683,7 +749,7 @@
       <div class="glass-card">
         <div class="card-head">
           <div>
-            <span class="card-kicker">RAILWAY CLOUD &amp; NATIVE APP ALERTS</span>
+            <span class="card-kicker">SOLARCOOL CLOUD &amp; NATIVE APP ALERTS</span>
             <h2 class="card-title">Thermal Alerts &amp; Notifications</h2>
           </div>
           <span class="status-pill pill-safe" id="notif-perm-badge">Ready</span>
@@ -715,7 +781,7 @@
             <ol class="clean-steps">
               <li><strong>High-Temp Spike:</strong> Instant notification if the inverter heatsink reaches your alarm threshold.</li>
               <li><strong>Sensor Fault Watchdog:</strong> Immediate alert if the DS18B20 probe disconnects (exhaust locks to 100%).</li>
-              <li><strong>Install as App (PWA):</strong> Open your Railway URL in Chrome/Safari and tap <strong>Add to Home Screen</strong> for a fullscreen app icon.</li>
+              <li><strong>Install as App (PWA):</strong> Open your SolarCool app URL in Chrome/Safari and tap <strong>Add to Home Screen</strong> for a fullscreen app icon.</li>
             </ol>
             <div class="recent-log-wrap">
               <h4>Live System Event Log</h4>

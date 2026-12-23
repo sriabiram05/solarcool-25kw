@@ -1800,3 +1800,123 @@ html, body {
     text-align: center;
   }
 }
+
+/* =====================================================================
+   PRIVATE FAMILY LOGIN GATE (Hides entire dashboard until signed in)
+   ===================================================================== */
+.auth-gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg-page);
+}
+
+body.auth-locked .app-header,
+body.auth-locked .app-main,
+body.auth-locked .mobile-dock-wrap,
+body.auth-locked #modal-conn {
+  display: none !important;
+}
+
+body.auth-locked .auth-gate {
+  display: flex;
+}
+
+.auth-gate-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 410px;
+  padding: 36px 28px 28px;
+  border-radius: 28px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.auth-gate-logo {
+  width: 66px;
+  height: 66px;
+  padding: 9px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  margin-bottom: 16px;
+  box-shadow: 0 10px 28px var(--accent-glow);
+}
+
+.auth-gate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.auth-gate-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.auth-gate-title strong {
+  color: var(--accent);
+}
+
+.auth-gate-sub {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 24px;
+  max-width: 320px;
+}
+
+.auth-gate-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.auth-gate-error {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.auth-gate-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 13px 18px;
+  font-size: 0.94rem;
+}
+
+.auth-gate-foot {
+  margin-top: 20px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}

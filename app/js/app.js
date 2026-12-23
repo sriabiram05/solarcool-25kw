@@ -964,7 +964,74 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnSaveConn = document.getElementById('btn-save-conn');
   const connText = document.getElementById('conn-text');
   const connDot = document.getElementById('conn-dot');
+  const authGateForm = document.getElementById('auth-gate-form');
+  const gateEmailInput = document.getElementById('gate-email');
+  const gatePassInput = document.getElementById('gate-password');
+  const gateErrorBox = document.getElementById('gate-error');
+  const btnGateSignIn = document.getElementById('btn-gate-signin');
   let espPollTimer = null;
+
+  function unlockDashboard() {
+    document.body.classList.remove('auth-locked');
+  }
+
+  function lockDashboard() {
+    document.body.classList.add('auth-locked');
+    if (modalConn) modalConn.style.display = 'none';
+    if (espPollTimer) {
+      clearInterval(espPollTimer);
+      espPollTimer = null;
+    }
+  }
+
+  function friendlyAuthError(raw) {
+    const msg = (raw || '').toUpperCase();
+    if (msg.includes('INVALID_LOGIN_CREDENTIALS') || msg.includes('INVALID_PASSWORD') || msg.includes('EMAIL_NOT_FOUND')) {
+      return 'Incorrect email or password. Please try again.';
+    }
+    if (msg.includes('TOO_MANY_ATTEMPTS')) {
+      return 'Too many attempts. Please wait a minute and try again.';
+    }
+    return raw || 'Sign in failed. Please check your connection.';
+  }
+
+  if (authGateForm) {
+    authGateForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = gateEmailInput ? gateEmailInput.value.trim() : '';
+      const pass = gatePassInput ? gatePassInput.value : '';
+      if (!email || !pass) return;
+
+      if (gateErrorBox) gateErrorBox.style.display = 'none';
+      if (btnGateSignIn) {
+        btnGateSignIn.disabled = true;
+        btnGateSignIn.textContent = 'Signing in...';
+      }
+
+      try {
+        await firebaseSignInWithPassword(email, pass);
+        // Immediately wipe email & password from inputs — never saved!
+        if (gateEmailInput) gateEmailInput.value = '';
+        if (gatePassInput) gatePassInput.value = '';
+        state.connMode = 'firebase';
+        localStorage.setItem('nitrocool_conn_mode', 'firebase');
+        unlockDashboard();
+        applyConnectionMode();
+        updateUI();
+        showToast('Signed in securely! Welcome back.');
+      } catch (err) {
+        if (gateErrorBox) {
+          gateErrorBox.textContent = friendlyAuthError(err.message);
+          gateErrorBox.style.display = 'block';
+        }
+      } finally {
+        if (btnGateSignIn) {
+          btnGateSignIn.disabled = false;
+          btnGateSignIn.textContent = 'Sign In & Unlock';
+        }
+      }
+    });
+  }
 
   async function firebaseSignInWithPassword(email, password) {
     const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FB_API_KEY)}`, {
@@ -1000,6 +1067,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!res.ok || !data.id_token) {
       state.fbRefreshToken = '';
       localStorage.removeItem('solarcool_fb_refresh');
+      lockDashboard();
       throw new Error('Session expired — please sign in again');
     }
     state.fbIdToken = data.id_token;
@@ -1147,8 +1215,10 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.removeItem('solarcool_fb_refresh');
       if (inputFbEmail) inputFbEmail.value = '';
       if (inputFbPass) inputFbPass.value = '';
+      if (gateEmailInput) gateEmailInput.value = '';
+      if (gatePassInput) gatePassInput.value = '';
       syncModalFieldVisibility();
-      applyConnectionMode();
+      lockDashboard();
       showToast('Signed out securely');
     });
   }
@@ -1223,6 +1293,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize Theme, Connection & UI
   applyTheme(state.theme);
-  applyConnectionMode();
-  updateUI();
+  if (state.fbRefreshToken) {
+    unlockDashboard();
+    applyConnectionMode();
+    updateUI();
+  } else {
+    lockDashboard();
+  }
 });
