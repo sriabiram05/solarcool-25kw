@@ -140,6 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setCoolingMode(newMode) {
     state.mode = newMode;
+    lastUserCommandAt = Date.now();
+    pendingMode = newMode;
     updateModeButtonsUI(newMode);
 
     if (newMode === 'eco') {
@@ -422,6 +424,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const val = parseInt(e.target.value);
       state.fanPercent = val;
       state.mode = 'custom';
+      lastUserCommandAt = Date.now();
+      pendingMode = 'custom';
       updateModeButtonsUI('custom');
       presetButtons.forEach(b => b.classList.remove('active'));
       sendToEsp32({ mode: 'custom', pwm: val });
@@ -437,6 +441,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (fanSpeedSlider) fanSpeedSlider.value = val;
       state.fanPercent = val;
       state.mode = 'custom';
+      lastUserCommandAt = Date.now();
+      pendingMode = 'custom';
       updateModeButtonsUI('custom');
       sendToEsp32({ mode: 'custom', pwm: val });
       updateUI();
@@ -579,7 +585,7 @@ document.addEventListener('DOMContentLoaded', () => {
       threshMax: state.threshMax,
       alertTemp: state.alertTemp
     });
-    showToast('Auto thresholds saved & synced to ESP32');
+    showToast('Auto thresholds synced to Device');
     if (state.mode === 'auto' || state.mode === 'schedule') calculateAutoFanSpeed();
     updateUI();
   });
@@ -677,7 +683,7 @@ document.addEventListener('DOMContentLoaded', () => {
       schedNightAction: state.schedNightAction
     });
 
-    showToast('Daily Solar Schedule saved & synced to ESP32');
+    showToast('Daily Solar Schedule synced to Device');
     checkScheduleStatus();
     updateUI();
   });
@@ -918,7 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('nitrocool_alert_temp', state.alertTemp.toString());
       statAlertsState.textContent = `Armed (${state.alertTemp}°C)`;
       sendToEsp32({ alertTemp: state.alertTemp });
-      showToast(`Alert threshold (${state.alertTemp}°C) synced to ESP32`);
+      showToast(`Alarm threshold (${state.alertTemp}°C) synced to Device`);
       addAlertLog(`High-temp alarm threshold set to ${state.alertTemp}°C.`);
     });
   }
@@ -974,6 +980,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const fbLastSyncEl = document.getElementById('fb-last-sync');
   let espPollTimer = null;
   let lastSyncTime = null;
+  let lastEspUptime = null;
+  let lastUptimeChangedAt = 0;
+  let espIsOnline = false;
+  let lastUserCommandAt = 0;
+  let pendingMode = null;
 
   if (btnToggleGatePass && gatePassInput) {
     btnToggleGatePass.addEventListener('click', () => {
@@ -989,13 +1000,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateLastSyncLabel() {
     if (!fbLastSyncEl) return;
     if (!lastSyncTime) {
-      fbLastSyncEl.textContent = 'Waiting for ESP32 sync...';
+      fbLastSyncEl.textContent = 'Waiting for Device sync...';
+      return;
+    }
+    if (!espIsOnline && state.connMode === 'firebase') {
+      fbLastSyncEl.textContent = 'Device is Offline (no signal)';
       return;
     }
     const sec = Math.max(0, Math.round((Date.now() - lastSyncTime) / 1000));
     fbLastSyncEl.textContent = sec < 5
-      ? 'ESP32 synced just now'
-      : `Last ESP32 sync: ${sec}s ago`;
+      ? 'Device synced just now'
+      : `Last Device sync: ${sec}s ago`;
   }
   setInterval(updateLastSyncLabel, 2000);
 
@@ -1147,13 +1162,44 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
 
         if (!data) {
-          connText.textContent = 'Waiting ESP32';
+          espIsOnline = false;
+          connText.textContent = 'Waiting Device';
           connDot.className = 'pill-dot';
           return;
         }
 
-        connText.textContent = 'Cloud Live';
-        connDot.className = 'pill-dot live';
+        // True ESP32 Heartbeat Detection:
+        // 1) If firmware includes Firebase server timestamp (lastSeen), check age immediately
+        // 2) Also track data.uptime advancing every ~4s; if frozen > 14s, ESP32 is powered off!
+        const nowMs = Date.now();
+        let isFresh = true;
+
+        if (typeof data.lastSeen === 'number') {
+          isFresh = (nowMs - data.lastSeen) < 16000;
+        }
+        if (typeof data.uptime === 'number') {
+          if (lastEspUptime === null) {
+            lastEspUptime = data.uptime;
+            lastUptimeChangedAt = nowMs;
+            // If no lastSeen timestamp yet, wait for uptime to tick once before confirming online
+            if (typeof data.lastSeen !== 'number') isFresh = false;
+          } else if (data.uptime !== lastEspUptime) {
+            lastEspUptime = data.uptime;
+            lastUptimeChangedAt = nowMs;
+            isFresh = true;
+          } else if (nowMs - lastUptimeChangedAt >= 14000) {
+            isFresh = false;
+          }
+        }
+
+        espIsOnline = isFresh;
+        if (isFresh) {
+          connText.textContent = 'Cloud Live';
+          connDot.className = 'pill-dot live';
+        } else {
+          connText.textContent = 'Device Offline';
+          connDot.className = 'pill-dot offline';
+        }
         applyRemoteTelemetry(data);
       } catch (err) {
         connText.textContent = state.fbRefreshToken ? 'Cloud Offline' : 'Sign In';
@@ -1171,7 +1217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
 
-      connText.textContent = `ESP32 (${state.espIp})`;
+      connText.textContent = `Device (${state.espIp})`;
       connDot.className = 'pill-dot live';
       applyRemoteTelemetry(data);
     } catch {
@@ -1181,15 +1227,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyRemoteTelemetry(data) {
-    lastSyncTime = Date.now();
+    if (espIsOnline || state.connMode === 'esp') {
+      lastSyncTime = Date.now();
+    }
     updateLastSyncLabel();
     if (typeof data.temp === 'number') {
       state.temp = data.temp;
     }
-    if (typeof data.fanSpeed === 'number') state.fanPercent = data.fanSpeed;
-    if (data.mode && data.mode !== state.mode) {
-      state.mode = data.mode;
-      updateModeButtonsUI(data.mode);
+
+    // Optimistic UI Guard: ignore stale mode/fanSpeed from Firebase for 6s after user tap
+    // so the orange highlight never flickers off while the ESP32 is applying the command
+    const inCommandGrace = (Date.now() - lastUserCommandAt) < 6500;
+    if (pendingMode && data.mode === pendingMode) {
+      pendingMode = null; // ESP32 confirmed our command!
+    }
+
+    if (!inCommandGrace || !pendingMode) {
+      if (typeof data.fanSpeed === 'number') state.fanPercent = data.fanSpeed;
+      if (data.mode && data.mode !== state.mode) {
+        state.mode = data.mode;
+        updateModeButtonsUI(data.mode);
+      }
     }
     if (data.alertActive && !state.localHighAlertFired) {
       state.localHighAlertFired = true;
@@ -1232,7 +1290,7 @@ document.addEventListener('DOMContentLoaded', () => {
         espPollTimer = setInterval(pollEsp32Status, 3000);
       }
     } else {
-      connText.textContent = `ESP32 (${state.espIp})`;
+      connText.textContent = `Device (${state.espIp})`;
       connDot.className = 'pill-dot live';
       pollEsp32Status();
       espPollTimer = setInterval(pollEsp32Status, 2000);
@@ -1297,7 +1355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     state.connMode = chosenMode;
     localStorage.setItem('nitrocool_conn_mode', state.connMode);
     applyConnectionMode();
-    if (state.connMode === 'esp') showToast(`Connecting to ESP32 at ${state.espIp}...`);
+    if (state.connMode === 'esp') showToast(`Connecting to Device at ${state.espIp}...`);
     modalConn.style.display = 'none';
   });
 

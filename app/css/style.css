@@ -324,6 +324,10 @@ html, body {
   background: var(--safe);
   box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
 }
+.pill-dot.offline {
+  background: var(--danger);
+  box-shadow: 0 0 8px rgba(255, 69, 58, 0.65);
+}
 
 .btn-turbo-pill {
   display: flex;

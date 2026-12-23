@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=8">
   <link rel="icon" type="image/svg+xml" href="assets/solarcool-logo.svg">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0d0c0b" id="meta-theme-color">
@@ -723,7 +723,7 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-save-thresholds" class="btn-primary">Save &amp; Sync Thresholds to ESP32</button>
+          <button id="btn-save-thresholds" class="btn-primary">Save &amp; Sync</button>
         </div>
       </div>
 
@@ -775,7 +775,7 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-save-schedule" class="btn-primary">Save &amp; Sync Schedule to ESP32</button>
+          <button id="btn-save-schedule" class="btn-primary">Save &amp; Sync Schedule</button>
         </div>
       </div>
     </section>
@@ -810,7 +810,7 @@
             </div>
 
             <div class="btn-row">
-              <button id="btn-save-alerts" class="btn-secondary">Save &amp; Sync Threshold to ESP32</button>
+              <button id="btn-save-alerts" class="btn-secondary">Save &amp; Sync Alarm</button>
             </div>
           </div>
 
@@ -864,7 +864,7 @@
           <div class="guide-card">
             <h3>3. Hardware Fail-Safe Protection</h3>
             <p>
-              The 2N3904 + IRFZ44N driver is intentionally fail-safe: if the ESP32 ever loses power or the DS18B20 probe disconnects, the exhaust fan array automatically runs at <strong>100% full speed</strong> so the 25kW inverter stays protected.
+              The hardware exhaust driver is intentionally fail-safe: if the controller ever loses power or the thermal probe disconnects, the exhaust fan array automatically runs at <strong>100% full speed</strong> so the 25kW inverter stays protected.
             </p>
           </div>
           <div class="guide-card">
@@ -929,7 +929,7 @@
           <div id="fb-signed-in-box" style="display: none; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--safe-soft); border: 1px solid rgba(34,197,94,0.3);">
             <div style="display:flex; flex-direction:column; gap:2px;">
               <span style="font-size: 0.84rem; font-weight: 700; color: var(--safe);">Signed In Securely</span>
-              <span id="fb-last-sync" style="font-size: 0.72rem; color: var(--text-secondary);">Waiting for ESP32 sync...</span>
+              <span id="fb-last-sync" style="font-size: 0.72rem; color: var(--text-secondary);">Waiting for Device sync...</span>
             </div>
             <button type="button" id="btn-fb-signout" class="btn-ghost-sm">Sign Out</button>
           </div>
@@ -966,6 +966,6 @@
   <!-- Toast Notification -->
   <div class="app-toast" id="nitro-toast"></div>
 
-  <script src="js/app.js?v=5"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
