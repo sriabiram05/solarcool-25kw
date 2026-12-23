@@ -1118,7 +1118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
 
         if (!data) {
-          connText.textContent = 'Cloud (Waiting ESP32)';
+          connText.textContent = 'Waiting ESP32';
           connDot.className = 'pill-dot';
           return;
         }
@@ -1127,7 +1127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         connDot.className = 'pill-dot live';
         applyRemoteTelemetry(data);
       } catch (err) {
-        connText.textContent = state.fbRefreshToken ? 'Cloud Offline' : 'Sign In Required';
+        connText.textContent = state.fbRefreshToken ? 'Cloud Offline' : 'Sign In';
         connDot.className = 'pill-dot';
       }
       return;
@@ -1194,7 +1194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     syncModalFieldVisibility();
 
     if (state.connMode === 'firebase') {
-      connText.textContent = state.fbRefreshToken ? 'Connecting Cloud...' : 'Sign In';
+      connText.textContent = state.fbRefreshToken ? 'Connecting...' : 'Sign In';
       connDot.className = state.fbRefreshToken ? 'pill-dot live' : 'pill-dot';
       if (state.fbRefreshToken) {
         pollEsp32Status();
