@@ -2058,3 +2058,172 @@ body.auth-locked .auth-gate {
 .btn-eye-toggle:hover {
   color: var(--accent);
 }
+
+/* =====================================================================
+   THERMAL | COOLING HISTORY AREA GRAPH (HOUR / DAY / MONTH / YEAR)
+   ===================================================================== */
+.history-graph-card {
+  gap: 14px;
+  padding: 20px 20px 18px;
+}
+
+.history-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.history-main-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.history-main-title span {
+  color: var(--text-muted);
+  font-weight: 400;
+  margin: 0 4px;
+}
+
+.history-metric-switch {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.hm-pill {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.hm-pill.active {
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+}
+
+.history-period-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+.hp-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.hp-tab.active {
+  background: var(--surface-card-solid);
+  color: #10b981;
+  font-weight: 700;
+  box-shadow: var(--shadow-soft);
+}
+
+.history-date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 2px 0;
+}
+.hd-arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.hd-arrow:hover:not(:disabled) {
+  border-color: #10b981;
+  color: #10b981;
+}
+.hd-arrow:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+.hd-date-label {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.hd-date-label:hover {
+  background: var(--surface-subtle);
+}
+
+.history-axis-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  padding: 0 4px;
+}
+.history-unit-tag {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.history-hover-readout {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: #10b981;
+}
+
+.history-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  touch-action: pan-y;
+}
+#history-area-chart {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.history-empty-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  pointer-events: none;
+}

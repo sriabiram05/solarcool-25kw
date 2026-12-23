@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <link rel="icon" type="image/svg+xml" href="assets/solarcool-logo.svg">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0d0c0b" id="meta-theme-color">
@@ -470,6 +470,48 @@
           <strong class="metric-val val-safe" id="stat-alerts-state">Armed (62°C)</strong>
         </div>
       </div>
+
+      <!-- Thermal | Cooling History Area Graph (Hour / Day / Month / Year) -->
+      <div class="glass-card history-graph-card" id="history-graph-card">
+        <div class="history-top-row">
+          <div class="history-title-group">
+            <h2 class="history-main-title">Thermal <span>|</span> Cooling</h2>
+          </div>
+          <div class="history-metric-switch" role="group" aria-label="Chart Metric">
+            <button type="button" class="hm-pill active" data-metric="temp" id="btn-hm-temp">°C</button>
+            <button type="button" class="hm-pill" data-metric="fan" id="btn-hm-fan">Fan %</button>
+          </div>
+        </div>
+
+        <!-- Hour | Day | Month | Year Tabs -->
+        <div class="history-period-tabs" role="tablist">
+          <button type="button" class="hp-tab active" data-period="hour">Hour</button>
+          <button type="button" class="hp-tab" data-period="day">Day</button>
+          <button type="button" class="hp-tab" data-period="month">Month</button>
+          <button type="button" class="hp-tab" data-period="year">Year</button>
+        </div>
+
+        <!-- < 2026-12-23 > Date Navigator -->
+        <div class="history-date-nav">
+          <button type="button" class="hd-arrow" id="btn-hist-prev" aria-label="Previous">&#8249;</button>
+          <button type="button" class="hd-date-label" id="hist-date-label" title="Tap to jump to Today">2026-12-23</button>
+          <button type="button" class="hd-arrow" id="btn-hist-next" aria-label="Next">&#8250;</button>
+        </div>
+
+        <!-- Y-Axis Unit + Interactive Readout -->
+        <div class="history-axis-bar">
+          <span class="history-unit-tag" id="hist-unit-tag">°C</span>
+          <span class="history-hover-readout" id="hist-hover-readout">Slide graph to inspect</span>
+        </div>
+
+        <!-- Smooth Filled Area Canvas -->
+        <div class="history-canvas-wrap">
+          <canvas id="history-area-chart" width="820" height="250"></canvas>
+          <div class="history-empty-overlay" id="hist-empty-msg" style="display: none;">
+            No recorded history for this date yet.
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ============================================================== -->
@@ -639,7 +681,7 @@
               <label for="thresh-start-slider">Fans Wake-Up</label>
               <strong class="val-cool" id="thresh-start-val">40°C</strong>
             </div>
-            <input type="range" class="modern-range" id="thresh-start-slider" min="30" max="48" value="40" step="1">
+            <input type="range" class="modern-range" id="thresh-start-slider" min="10" max="100" value="40" step="1">
             <small>Stays OFF below this temp (with 3°C hysteresis).</small>
           </div>
 
@@ -648,7 +690,7 @@
               <label for="thresh-max-slider">100% Full Suction</label>
               <strong class="val-accent" id="thresh-max-val">58°C</strong>
             </div>
-            <input type="range" class="modern-range" id="thresh-max-slider" min="50" max="70" value="58" step="1">
+            <input type="range" class="modern-range" id="thresh-max-slider" min="10" max="100" value="58" step="1">
             <small>Smooth linear ramp from 35% to 100%.</small>
           </div>
 
@@ -657,7 +699,7 @@
               <label for="thresh-alert-slider">Emergency Alert</label>
               <strong class="val-danger" id="thresh-alert-val">62°C</strong>
             </div>
-            <input type="range" class="modern-range" id="thresh-alert-slider" min="55" max="80" value="62" step="1">
+            <input type="range" class="modern-range" id="thresh-alert-slider" min="10" max="100" value="62" step="1">
             <small>Triggers urgent pop-up alarm + 100% safety override.</small>
           </div>
         </div>
@@ -758,7 +800,7 @@
                 <label for="cfg-alert-temp">High-Temp Alarm Threshold</label>
                 <strong class="val-accent" id="cfg-alert-temp-display">62°C</strong>
               </div>
-              <input type="range" class="modern-range" id="cfg-alert-temp" min="45" max="80" value="62" step="1">
+              <input type="range" class="modern-range" id="cfg-alert-temp" min="10" max="100" value="62" step="1">
               <small class="card-desc">Triggers a native pop-up notification and forces 100% exhaust extraction if reached.</small>
             </div>
 
@@ -924,6 +966,6 @@
   <!-- Toast Notification -->
   <div class="app-toast" id="nitro-toast"></div>
 
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

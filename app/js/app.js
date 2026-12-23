@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     buildDialTicks();
     renderSimpleChart();
+    if (typeof renderHistoryChart === 'function') renderHistoryChart();
   }
 
   if (btnThemeToggle) {
@@ -476,9 +477,9 @@ document.addEventListener('DOMContentLoaded', () => {
     barRampLabel.textContent = `${state.threshStart}°C – ${state.threshMax}°C`;
     barTurboLabel.textContent = `${state.threshMax}°C`;
 
-    const minScale = 25, maxScale = 70, span = maxScale - minScale;
-    const offPct = Math.max(5, Math.min(80, ((state.threshStart - minScale) / span) * 100));
-    const maxPct = Math.max(offPct + 5, Math.min(95, ((state.threshMax - minScale) / span) * 100));
+    const minScale = 10, maxScale = 100, span = maxScale - minScale;
+    const offPct = Math.max(2, Math.min(96, ((state.threshStart - minScale) / span) * 100));
+    const maxPct = Math.max(offPct, Math.min(98, ((state.threshMax - minScale) / span) * 100));
 
     const segOff = document.getElementById('seg-off');
     const segRamp = document.getElementById('seg-ramp');
@@ -497,8 +498,8 @@ document.addEventListener('DOMContentLoaded', () => {
   threshStartSlider.addEventListener('input', (e) => {
     state.threshStart = parseFloat(e.target.value);
     threshStartVal.textContent = `${state.threshStart}°C`;
-    if (state.threshStart >= state.threshMax) {
-      state.threshMax = state.threshStart + 5;
+    if (state.threshStart > state.threshMax) {
+      state.threshMax = Math.min(100, state.threshStart);
       threshMaxSlider.value = state.threshMax;
       threshMaxVal.textContent = `${state.threshMax}°C`;
     }
@@ -509,8 +510,8 @@ document.addEventListener('DOMContentLoaded', () => {
   threshMaxSlider.addEventListener('input', (e) => {
     state.threshMax = parseFloat(e.target.value);
     threshMaxVal.textContent = `${state.threshMax}°C`;
-    if (state.threshMax <= state.threshStart) {
-      state.threshStart = state.threshMax - 5;
+    if (state.threshMax < state.threshStart) {
+      state.threshStart = Math.max(10, state.threshMax);
       threshStartSlider.value = state.threshStart;
       threshStartVal.textContent = `${state.threshStart}°C`;
     }
@@ -1045,6 +1046,7 @@ document.addEventListener('DOMContentLoaded', () => {
         unlockDashboard();
         applyConnectionMode();
         updateUI();
+        if (typeof loadHistoryData === 'function') loadHistoryData();
         showToast('Signed in securely! Welcome back.');
       } catch (err) {
         if (gateErrorBox) {
@@ -1320,12 +1322,380 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 15. THERMAL | COOLING HISTORY AREA GRAPH (HOUR / DAY / MONTH / YEAR)
+  // =========================================================================
+  const histCanvas = document.getElementById('history-area-chart');
+  const histCtx = histCanvas ? histCanvas.getContext('2d') : null;
+  const histDateLabel = document.getElementById('hist-date-label');
+  const btnHistPrev = document.getElementById('btn-hist-prev');
+  const btnHistNext = document.getElementById('btn-hist-next');
+  const histUnitTag = document.getElementById('hist-unit-tag');
+  const histHoverReadout = document.getElementById('hist-hover-readout');
+  const histEmptyMsg = document.getElementById('hist-empty-msg');
+  const histPeriodTabs = document.querySelectorAll('.hp-tab');
+  const histMetricPills = document.querySelectorAll('.hm-pill');
+
+  const histState = {
+    period: 'hour', // 'hour' | 'day' | 'month' | 'year'
+    metric: 'temp', // 'temp' | 'fan'
+    date: new Date(),
+    points: [],
+    hoverIndex: -1,
+    sessionPoints: [] // Live points collected in this browser session
+  };
+
+  function formatYMD(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function isSameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function updateHistoryDateUI() {
+    const d = histState.date;
+    const today = new Date();
+    if (histDateLabel) {
+      if (histState.period === 'month') {
+        histDateLabel.textContent = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      } else if (histState.period === 'year') {
+        histDateLabel.textContent = `${d.getFullYear()}`;
+      } else {
+        histDateLabel.textContent = formatYMD(d);
+      }
+    }
+    if (btnHistNext) {
+      if (histState.period === 'year') {
+        btnHistNext.disabled = d.getFullYear() >= today.getFullYear();
+      } else if (histState.period === 'month') {
+        btnHistNext.disabled = (d.getFullYear() > today.getFullYear()) ||
+          (d.getFullYear() === today.getFullYear() && d.getMonth() >= today.getMonth());
+      } else {
+        btnHistNext.disabled = formatYMD(d) >= formatYMD(today);
+      }
+    }
+    if (histUnitTag) {
+      histUnitTag.textContent = histState.metric === 'temp' ? '°C' : 'Fan %';
+    }
+  }
+
+  async function loadHistoryData() {
+    updateHistoryDateUI();
+    histState.hoverIndex = -1;
+    const d = histState.date;
+    const ymd = formatYMD(d);
+
+    let loaded = [];
+    if (state.connMode === 'firebase' && state.fbRefreshToken) {
+      try {
+        const token = await ensureFirebaseAuth();
+        if (histState.period === 'hour' || histState.period === 'day') {
+          const res = await fetch(`${FB_DB_URL}/solarcool/history/${ymd}.json?auth=${encodeURIComponent(token)}`);
+          const raw = res.ok ? await res.json() : null;
+          if (raw && typeof raw === 'object') {
+            const keys = Object.keys(raw).sort();
+            loaded = keys.map(k => ({
+              label: k.length === 4 ? `${k.slice(0, 2)}:${k.slice(2)}` : k,
+              temp: Number(raw[k].t ?? 0),
+              fan: Number(raw[k].f ?? 0)
+            }));
+            if (histState.period === 'hour' && loaded.length > 24) {
+              loaded = loaded.slice(-24);
+            }
+          }
+        } else if (histState.period === 'month') {
+          const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const res = await fetch(`${FB_DB_URL}/solarcool/history.json?auth=${encodeURIComponent(token)}&orderBy="$key"&startAt="${ym}-01"&endAt="${ym}-31"`);
+          const raw = res.ok ? await res.json() : null;
+          if (raw && typeof raw === 'object') {
+            Object.keys(raw).sort().forEach(dayKey => {
+              const entries = Object.values(raw[dayKey] || {});
+              if (!entries.length) return;
+              const peakT = Math.max(...entries.map(e => Number(e.t ?? 0)));
+              const avgF = Math.round(entries.reduce((s, e) => s + Number(e.f ?? 0), 0) / entries.length);
+              loaded.push({ label: dayKey.slice(8), temp: peakT, fan: avgF });
+            });
+          }
+        } else if (histState.period === 'year') {
+          const yr = `${d.getFullYear()}`;
+          const res = await fetch(`${FB_DB_URL}/solarcool/history.json?auth=${encodeURIComponent(token)}&orderBy="$key"&startAt="${yr}-01-01"&endAt="${yr}-12-31"`);
+          const raw = res.ok ? await res.json() : null;
+          if (raw && typeof raw === 'object') {
+            const months = {};
+            Object.keys(raw).forEach(dayKey => {
+              const m = dayKey.slice(5, 7);
+              const entries = Object.values(raw[dayKey] || {});
+              if (!entries.length) return;
+              if (!months[m]) months[m] = { tSum: 0, fSum: 0, count: 0 };
+              entries.forEach(e => {
+                months[m].tSum += Number(e.t ?? 0);
+                months[m].fSum += Number(e.f ?? 0);
+                months[m].count++;
+              });
+            });
+            const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            Object.keys(months).sort().forEach(m => {
+              const bucket = months[m];
+              loaded.push({
+                label: mNames[parseInt(m, 10) - 1] || m,
+                temp: parseFloat((bucket.tSum / bucket.count).toFixed(1)),
+                fan: Math.round(bucket.fSum / bucket.count)
+              });
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('[History Fetch]', err.message);
+      }
+    }
+
+    // If viewing Today and Firebase history hasn't been logged yet, show live session points
+    if (!loaded.length && (histState.period === 'hour' || histState.period === 'day') && isSameDay(d, new Date())) {
+      loaded = histState.sessionPoints.slice();
+    }
+
+    histState.points = loaded;
+    renderHistoryChart();
+  }
+
+  function renderHistoryChart() {
+    if (!histCtx || !histCanvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = histCanvas.getBoundingClientRect();
+    const cssW = Math.max(300, rect.width || 600);
+    const cssH = Math.max(200, rect.height || 230);
+    if (histCanvas.width !== Math.round(cssW * dpr) || histCanvas.height !== Math.round(cssH * dpr)) {
+      histCanvas.width = Math.round(cssW * dpr);
+      histCanvas.height = Math.round(cssH * dpr);
+    }
+
+    histCtx.save();
+    histCtx.scale(dpr, dpr);
+    histCtx.clearRect(0, 0, cssW, cssH);
+
+    const isLight = state.theme === 'light';
+    const gridColor = isLight ? 'rgba(17, 24, 39, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+    const textColor = isLight ? '#64748b' : '#94a3b8';
+    const isTemp = histState.metric === 'temp';
+    const lineColor = isTemp ? '#10b981' : '#38bdf8';
+    const fillTop = isTemp ? 'rgba(52, 211, 153, 0.62)' : 'rgba(56, 189, 248, 0.55)';
+    const fillBot = isTemp ? 'rgba(52, 211, 153, 0.08)' : 'rgba(56, 189, 248, 0.06)';
+
+    const pad = { top: 14, right: 14, bottom: 28, left: 42 };
+    const plotW = cssW - pad.left - pad.right;
+    const plotH = cssH - pad.top - pad.bottom;
+
+    const minVal = isTemp ? 10 : 0;
+    const maxVal = 100;
+    const ySteps = [0, 0.2, 0.4, 0.6, 0.8, 1];
+
+    // Horizontal grid + Left Y-axis ticks (Solis/SolarMan style)
+    histCtx.font = '600 10px "JetBrains Mono", monospace';
+    histCtx.strokeStyle = gridColor;
+    histCtx.lineWidth = 1;
+    histCtx.fillStyle = textColor;
+    histCtx.textAlign = 'right';
+    ySteps.forEach(s => {
+      const val = Math.round(minVal + s * (maxVal - minVal));
+      const y = pad.top + plotH - s * plotH;
+      histCtx.beginPath();
+      histCtx.moveTo(pad.left, y);
+      histCtx.lineTo(pad.left + plotW, y);
+      histCtx.stroke();
+      histCtx.fillText(`${val}.0`, pad.left - 6, y + 3);
+    });
+
+    // Vertical subtle gridlines
+    for (let i = 0; i <= 5; i++) {
+      const x = pad.left + (i / 5) * plotW;
+      histCtx.beginPath();
+      histCtx.moveTo(x, pad.top);
+      histCtx.lineTo(x, pad.top + plotH);
+      histCtx.stroke();
+    }
+
+    const ptsData = histState.points;
+    if (histEmptyMsg) {
+      histEmptyMsg.style.display = ptsData.length < 2 ? 'flex' : 'none';
+    }
+    if (ptsData.length < 2) {
+      histCtx.restore();
+      return;
+    }
+
+    const coords = ptsData.map((p, i) => {
+      const val = isTemp ? p.temp : p.fan;
+      const norm = Math.max(0, Math.min(1, (val - minVal) / (maxVal - minVal)));
+      return {
+        x: pad.left + (i / (ptsData.length - 1)) * plotW,
+        y: pad.top + plotH - norm * plotH,
+        raw: p
+      };
+    });
+
+    // Lush filled mountain area gradient
+    const grad = histCtx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+    grad.addColorStop(0, fillTop);
+    grad.addColorStop(1, fillBot);
+
+    histCtx.beginPath();
+    coords.forEach((c, i) => (i === 0 ? histCtx.moveTo(c.x, c.y) : histCtx.lineTo(c.x, c.y)));
+    histCtx.lineTo(coords[coords.length - 1].x, pad.top + plotH);
+    histCtx.lineTo(coords[0].x, pad.top + plotH);
+    histCtx.closePath();
+    histCtx.fillStyle = grad;
+    histCtx.fill();
+
+    // Smooth top outline stroke
+    histCtx.beginPath();
+    coords.forEach((c, i) => (i === 0 ? histCtx.moveTo(c.x, c.y) : histCtx.lineTo(c.x, c.y)));
+    histCtx.strokeStyle = lineColor;
+    histCtx.lineWidth = 2.2;
+    histCtx.lineJoin = 'round';
+    histCtx.stroke();
+
+    // Bottom X-axis labels (up to 6 evenly spaced)
+    histCtx.fillStyle = textColor;
+    histCtx.textAlign = 'center';
+    const labelCount = Math.min(6, coords.length);
+    for (let i = 0; i < labelCount; i++) {
+      const idx = Math.round((i / Math.max(1, labelCount - 1)) * (coords.length - 1));
+      const c = coords[idx];
+      histCtx.fillText(c.raw.label, c.x, cssH - 8);
+    }
+
+    // Hover / Touch inspection vertical crosshair
+    if (histState.hoverIndex >= 0 && histState.hoverIndex < coords.length) {
+      const c = coords[histState.hoverIndex];
+      histCtx.save();
+      histCtx.setLineDash([4, 3]);
+      histCtx.strokeStyle = lineColor;
+      histCtx.lineWidth = 1.2;
+      histCtx.beginPath();
+      histCtx.moveTo(c.x, pad.top);
+      histCtx.lineTo(c.x, pad.top + plotH);
+      histCtx.stroke();
+      histCtx.setLineDash([]);
+
+      histCtx.beginPath();
+      histCtx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+      histCtx.fillStyle = '#ffffff';
+      histCtx.fill();
+      histCtx.strokeStyle = lineColor;
+      histCtx.lineWidth = 2.5;
+      histCtx.stroke();
+      histCtx.restore();
+
+      if (histHoverReadout) {
+        histHoverReadout.textContent = `${c.raw.label} • ${c.raw.temp.toFixed(1)}°C • Fan ${c.raw.fan}%`;
+      }
+    }
+
+    histCtx.restore();
+  }
+
+  function handleHistoryInspect(clientX) {
+    if (!histCanvas || histState.points.length < 2) return;
+    const rect = histCanvas.getBoundingClientRect();
+    const padLeft = 42, padRight = 14;
+    const plotW = rect.width - padLeft - padRight;
+    const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padLeft));
+    histState.hoverIndex = Math.round((relX / plotW) * (histState.points.length - 1));
+    renderHistoryChart();
+  }
+
+  if (histCanvas) {
+    histCanvas.addEventListener('mousemove', e => handleHistoryInspect(e.clientX));
+    histCanvas.addEventListener('touchmove', e => {
+      if (e.touches && e.touches[0]) handleHistoryInspect(e.touches[0].clientX);
+    }, { passive: true });
+    histCanvas.addEventListener('mouseleave', () => {
+      histState.hoverIndex = -1;
+      if (histHoverReadout) histHoverReadout.textContent = 'Slide graph to inspect';
+      renderHistoryChart();
+    });
+  }
+
+  histPeriodTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      histPeriodTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      histState.period = tab.dataset.period;
+      loadHistoryData();
+    });
+  });
+
+  histMetricPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      histMetricPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      histState.metric = pill.dataset.metric;
+      updateHistoryDateUI();
+      renderHistoryChart();
+    });
+  });
+
+  if (btnHistPrev) {
+    btnHistPrev.addEventListener('click', () => {
+      const d = new Date(histState.date);
+      if (histState.period === 'year') d.setFullYear(d.getFullYear() - 1);
+      else if (histState.period === 'month') d.setMonth(d.getMonth() - 1);
+      else d.setDate(d.getDate() - 1);
+      histState.date = d;
+      loadHistoryData();
+    });
+  }
+
+  if (btnHistNext) {
+    btnHistNext.addEventListener('click', () => {
+      const d = new Date(histState.date);
+      if (histState.period === 'year') d.setFullYear(d.getFullYear() + 1);
+      else if (histState.period === 'month') d.setMonth(d.getMonth() + 1);
+      else d.setDate(d.getDate() + 1);
+      histState.date = d;
+      loadHistoryData();
+    });
+  }
+
+  if (histDateLabel) {
+    histDateLabel.addEventListener('click', () => {
+      histState.date = new Date();
+      loadHistoryData();
+    });
+  }
+
+  // Record real session points whenever live ESP32 telemetry arrives
+  const origApplyRemote = applyRemoteTelemetry;
+  applyRemoteTelemetry = function (data) {
+    origApplyRemote(data);
+    const now = new Date();
+    const label = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const last = histState.sessionPoints[histState.sessionPoints.length - 1];
+    if (!last || last.label !== label) {
+      histState.sessionPoints.push({ label, temp: state.temp, fan: state.fanPercent });
+      if (histState.sessionPoints.length > 288) histState.sessionPoints.shift();
+      if ((histState.period === 'hour' || histState.period === 'day') && isSameDay(histState.date, now)) {
+        if (histState.points.length <= histState.sessionPoints.length) {
+          histState.points = histState.sessionPoints.slice();
+          renderHistoryChart();
+        }
+      }
+    }
+  };
+
+  window.addEventListener('resize', () => renderHistoryChart());
+
   // Initialize Theme, Connection & UI
   applyTheme(state.theme);
   if (state.fbRefreshToken) {
     unlockDashboard();
     applyConnectionMode();
     updateUI();
+    loadHistoryData();
   } else {
     lockDashboard();
   }
