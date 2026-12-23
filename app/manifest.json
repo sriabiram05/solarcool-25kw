@@ -1,0 +1,16 @@
+{
+  "name": "SolarCool 25kW Smart Inverter Cooler",
+  "short_name": "SolarCool 25kW",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#ff4800",
+  "description": "SolarCool 25kW - Smart thermal management and dual 12038 fan controller for solar inverter systems. 100% free.",
+  "icons": [
+    {
+      "src": "assets/solarcool-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

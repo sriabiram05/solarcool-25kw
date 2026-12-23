@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SolarCool 25kW | Smart Inverter Exhaust Controller</title>
+  <meta name="description" content="SolarCool 25kW - Smart thermal management and active exhaust cooling controller for solar inverter systems.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/solarcool-logo.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0c0b" id="meta-theme-color">
+</head>
+<body>
+
+  <!-- Ambient Background Glow -->
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon-wrap">
+          <svg class="brand-logo" viewBox="0 0 100 100" fill="none">
+            <g stroke="url(#sc-sun)" stroke-width="3.2" stroke-linecap="round">
+              <line x1="50" y1="5" x2="50" y2="15"/>
+              <line x1="50" y1="85" x2="50" y2="95"/>
+              <line x1="5" y1="50" x2="15" y2="50"/>
+              <line x1="85" y1="50" x2="95" y2="50"/>
+              <line x1="18" y1="18" x2="25" y2="25"/>
+              <line x1="75" y1="75" x2="82" y2="82"/>
+              <line x1="18" y1="82" x2="25" y2="75"/>
+              <line x1="75" y1="25" x2="82" y2="18"/>
+            </g>
+            <g class="brand-blades" id="nav-turbine-blades">
+              <path d="M50 50 C47 34, 37 23, 52 19 C58 26, 56 40, 50 50 Z" fill="#ff6b2b"/>
+              <path d="M50 50 C66 47, 77 37, 81 52 C74 58, 60 56, 50 50 Z" fill="#ff9e44"/>
+              <path d="M50 50 C53 66, 63 77, 48 81 C42 74, 44 60, 50 50 Z" fill="#ff6b2b"/>
+              <path d="M50 50 C34 53, 23 63, 19 48 C26 42, 40 44, 50 50 Z" fill="#ff9e44"/>
+            </g>
+            <circle cx="50" cy="50" r="8" fill="var(--surface-card)" stroke="#ff6b2b" stroke-width="2.5"/>
+            <defs>
+              <linearGradient id="sc-sun" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffb347"/>
+                <stop offset="100%" stop-color="#ff5a1f"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">SolarCool <strong>25kW</strong></span>
+          <span class="brand-sub">Smart Exhaust Controller</span>
+        </div>
+      </div>
+
+      <!-- Desktop Pill Navigation -->
+      <nav class="nav-pill-group" aria-label="Main Navigation">
+        <button class="nav-tab active" data-tab="home" id="tab-btn-home">Overview</button>
+        <button class="nav-tab" data-tab="fans" id="tab-btn-fans">Fan Control</button>
+        <button class="nav-tab" data-tab="schedule" id="tab-btn-schedule">Auto &amp; Schedule</button>
+        <button class="nav-tab" data-tab="alerts" id="tab-btn-alerts">Alerts</button>
+        <button class="nav-tab" data-tab="help" id="tab-btn-help">Guide</button>
+      </nav>
+
+      <!-- Header Right Actions -->
+      <div class="header-actions">
+        <button class="icon-circle-btn" id="btn-theme-toggle" title="Switch Dark / Light Mode" aria-label="Toggle Dark or Light Mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button class="connection-pill" id="btn-toggle-connection" title="Click to manage SolarCool Cloud connection">
+          <span class="pill-dot" id="conn-dot"></span>
+          <span class="pill-text" id="conn-text">Sign In</span>
+        </button>
+
+        <button class="btn-turbo-pill" id="btn-turbo-quick" title="One-click 100% exhaust boost">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Turbo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-main">
+
+    <!-- ============================================================== -->
+    <!-- TAB 1: OVERVIEW DASHBOARD                                      -->
+    <!-- ============================================================== -->
+    <section class="tab-content active" id="view-home">
+
+      <!-- Top Overview Greeting & Mode Switcher -->
+      <div class="overview-top-bar">
+        <div class="overview-title-block">
+          <span class="eyebrow-label">JAFFNA 25kW 3-PHASE INVERTER</span>
+          <h1 id="current-mode-title">Auto Smart Cooling</h1>
+        </div>
+
+        <!-- 4 Mode Pills (Matches Physical 3-Mode Button + Eco) -->
+        <div class="mode-pill-selector" role="group" aria-label="Cooling Mode">
+          <button class="mode-pill" id="mode-tile-eco" data-mode="eco">
+            <span class="mode-dot eco"></span>
+            <span>Quiet</span>
+          </button>
+          <button class="mode-pill active" id="mode-tile-auto" data-mode="auto">
+            <span class="mode-dot auto"></span>
+            <span>Auto</span>
+          </button>
+          <button class="mode-pill" id="mode-tile-schedule" data-mode="schedule">
+            <span class="mode-dot schedule"></span>
+            <span>Schedule</span>
+          </button>
+          <button class="mode-pill" id="mode-tile-turbo" data-mode="turbo">
+            <span class="mode-dot turbo"></span>
+            <span>Turbo 100%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Solar House Hero Banner (Auto-switches Dark / Light Render) -->
+      <div class="solar-house-hero">
+        <img class="house-img house-img-dark" src="assets/solar-house-dark.jpg" alt="3D Solar Panel House Dark Mode">
+        <img class="house-img house-img-light" src="assets/solar-house-light.jpg" alt="3D Solar Panel House Light Mode">
+        <div class="house-overlay-grad" aria-hidden="true"></div>
+
+        <!-- Floating Glass Telemetry Chips -->
+        <div class="hero-chip chip-tl">
+          <span class="chip-dot live"></span>
+          <div>
+            <span class="chip-label">Solar Station</span>
+            <strong class="chip-val" id="hero-chip-station">Jaffna &bull; 25kW</strong>
+          </div>
+        </div>
+
+        <div class="hero-chip chip-tr">
+          <svg class="chip-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          <div>
+            <span class="chip-label">Heatsink Temp</span>
+            <strong class="chip-val" id="hero-chip-temp">46°C</strong>
+          </div>
+        </div>
+
+        <div class="hero-chip chip-bl">
+          <svg class="chip-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 1 3 6.5M22 12a4 4 0 0 1-6.5 3M12 22a4 4 0 0 1-3-6.5M2 12a4 4 0 0 1 6.5-3"/></svg>
+          <div>
+            <span class="chip-label">Active Exhaust</span>
+            <strong class="chip-val" id="hero-chip-fan">65% &bull; 2,555 RPM</strong>
+          </div>
+        </div>
+
+        <div class="hero-chip chip-br">
+          <svg class="chip-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+          <div>
+            <span class="chip-label">Thermal Path</span>
+            <strong class="chip-val">Intake &rarr; Active Exhaust</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Dashboard Grid -->
+      <div class="dashboard-bento">
+
+        <!-- CARD 1: Hero Semicircular Tick Thermostat Dial (Inspired by Reference 1 & 2) -->
+        <div class="glass-card hero-dial-card">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">HEATSINK SENSOR (DS18B20)</span>
+              <h2 class="card-title">Inverter Thermal Dial</h2>
+            </div>
+            <span class="status-pill pill-safe" id="temp-status-badge">Cool &amp; Safe</span>
+          </div>
+
+          <div class="thermo-dial-wrap">
+            <svg class="thermo-svg" viewBox="0 0 320 200" aria-label="Temperature Gauge">
+              <defs>
+                <linearGradient id="tempArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#22c55e"/>
+                  <stop offset="48%" stop-color="#ff8c42"/>
+                  <stop offset="100%" stop-color="#ff3b30"/>
+                </linearGradient>
+                <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Precision Tick Marks Group (Generated by JS for crisp 240° sweep) -->
+              <g id="dial-ticks-group"></g>
+
+              <!-- Track Arc -->
+              <path class="arc-track" d="M 52 175 A 118 118 0 1 1 268 175" fill="none" stroke-width="10" stroke-linecap="round"/>
+
+              <!-- Active Glowing Progress Arc -->
+              <path class="arc-fill" id="dial-temp-arc" d="M 52 175 A 118 118 0 1 1 268 175" fill="none" stroke="url(#tempArcGrad)" stroke-width="10" stroke-linecap="round" filter="url(#arcGlow)"/>
+
+              <!-- Moving Indicator Knob -->
+              <circle class="arc-knob" id="dial-temp-knob" cx="160" cy="57" r="8"/>
+
+              <!-- Scale Endpoints -->
+              <text x="42" y="194" class="dial-scale-text">25°</text>
+              <text x="262" y="194" class="dial-scale-text">75°</text>
+            </svg>
+
+            <div class="thermo-center-readout">
+              <div class="temp-big-row">
+                <span class="temp-big-num" id="home-temp-number">46</span>
+                <span class="temp-big-unit">°C</span>
+              </div>
+              <span class="temp-sub-label" id="home-temp-status-text">Heatsink Temperature</span>
+            </div>
+          </div>
+
+          <!-- Condition Message + Clean Thermal Zone Strip -->
+          <div class="condition-strip">
+            <span class="pulse-dot" id="condition-dot"></span>
+            <span id="cooling-action-msg">Active exhaust array maintaining optimal operating temperature</span>
+          </div>
+
+          <div class="zone-pills-row">
+            <div class="zone-pill">
+              <span class="zone-label">Idle Safe</span>
+              <strong id="zone-safe-val">&lt; 40°C</strong>
+            </div>
+            <div class="zone-pill">
+              <span class="zone-label">Active Ramp</span>
+              <strong id="zone-ramp-val">40–58°C</strong>
+            </div>
+            <div class="zone-pill zone-danger">
+              <span class="zone-label">Alarm</span>
+              <strong id="zone-alert-val">&ge; 62°C</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: Photorealistic 3D Inverter + Retina Animated SVG Airflow Streamlines -->
+        <div class="glass-card airflow-card">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">LIVE THERMAL WORKFLOW</span>
+              <h2 class="card-title">Active Exhaust Extraction</h2>
+            </div>
+            <span class="status-pill pill-accent" id="airflow-badge">PULLING HOT AIR</span>
+          </div>
+
+          <div class="airflow-3d-stage" id="airflow-3d-stage">
+            <img class="inv-3d-img inv-3d-dark" src="assets/inverter-3d-dark.jpg" alt="3D 25kW Solar Inverter Dark">
+            <img class="inv-3d-img inv-3d-light" src="assets/inverter-3d-light.jpg" alt="3D 25kW Solar Inverter Light">
+
+            <!-- Crisp Retina SVG Animated Airflow Streamlines -->
+            <svg class="airflow-svg-overlay" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="coolStreamGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+                  <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.15"/>
+                </linearGradient>
+                <linearGradient id="hotStreamGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.2"/>
+                  <stop offset="45%" stop-color="#ff6b2b" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="streamGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Top-Right Cool Intake Ribbons (Flowing Right -> Left into Top-Right Grille) -->
+              <g filter="url(#streamGlow)">
+                <path class="stream-line stream-cool" d="M 592 64 C 548 64, 515 74, 468 88" stroke="url(#coolStreamGrad)"/>
+                <path class="stream-line stream-cool delay-1" d="M 596 92 C 546 92, 514 96, 464 104" stroke="url(#coolStreamGrad)"/>
+                <path class="stream-line stream-cool delay-2" d="M 588 122 C 544 120, 512 118, 466 122" stroke="url(#coolStreamGrad)"/>
+              </g>
+
+              <!-- Left Active Exhaust Ribbons (Sucked Right -> Left out of Dual Exhaust Plenum) -->
+              <g filter="url(#streamGlow)">
+                <path class="stream-line stream-hot" d="M 168 118 C 118 116, 72 104, 10 92" stroke="url(#hotStreamGrad)"/>
+                <path class="stream-line stream-hot delay-1" d="M 164 146 C 114 146, 68 140, 6 134" stroke="url(#hotStreamGrad)"/>
+                <path class="stream-line stream-hot delay-2" d="M 164 184 C 114 186, 68 192, 6 198" stroke="url(#hotStreamGrad)"/>
+                <path class="stream-line stream-hot delay-3" d="M 168 214 C 118 218, 72 228, 12 242" stroke="url(#hotStreamGrad)"/>
+              </g>
+            </svg>
+
+            <!-- Minimal Floating Overlay Tags -->
+            <span class="stage-tag tag-intake">
+              <i class="af-dot cool"></i> Cool Intake
+            </span>
+            <span class="stage-tag tag-exhaust">
+              <i class="af-dot hot"></i> Active Exhaust
+            </span>
+            <span class="stage-tag tag-temp" id="stage-temp-tag">46.0°C</span>
+          </div>
+
+          <div class="airflow-legend-row">
+            <div class="af-legend-item">
+              <span class="af-dot cool"></span>
+              <span>Top-Right Factory Intake</span>
+            </div>
+            <div class="af-legend-item">
+              <span class="af-dot warm"></span>
+              <span>Internal Heatsink Path</span>
+            </div>
+            <div class="af-legend-item">
+              <span class="af-dot hot"></span>
+              <span>Active Exhaust Array</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 3: Dual 9cm Exhaust Fans Telemetry -->
+        <div class="glass-card fans-summary-card">
+          <div class="card-head">
+            <div>
+              <span class="card-kicker">ACTIVE THERMAL EXTRACTION</span>
+              <h2 class="card-title">Exhaust Fan Array</h2>
+            </div>
+            <span class="status-pill pill-accent" id="fans-status-badge">Spinning</span>
+          </div>
+
+          <div class="fan-ring-wrap">
+            <svg class="fan-ring-svg" viewBox="0 0 180 180">
+              <circle class="ring-bg" cx="90" cy="90" r="74"/>
+              <circle class="ring-progress" id="dial-fan-arc" cx="90" cy="90" r="74"/>
+            </svg>
+            <div class="fan-ring-center">
+              <div class="fan-pct-row">
+                <span class="fan-pct-num" id="home-fan-number">65</span>
+                <span class="fan-pct-unit">%</span>
+              </div>
+              <span class="fan-rpm-sub" id="home-fan-rpm-text">2,555 RPM</span>
+            </div>
+          </div>
+
+          <!-- Dual 9cm Exhaust Fan Pills -->
+          <div class="mini-fans-grid">
+            <div class="mini-fan-pill">
+              <div class="mini-spinner" id="mini-fan-1">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c-1.1 0-2-.9-2-2 0-2.5 2-6 4-6 1.7 0 2.5 1.5 1.7 3.2C14.8 9 13.5 10.5 12 12zm0 0c0 1.1-.9 2-2 2-2.5 0-6-2-6-4 0-1.7 1.5-2.5 3.2-1.7C9 9.2 10.5 10.5 12 12zm0 0c1.1 0 2 .9 2 2 0 2.5-2 6-4 6-1.7 0-2.5-1.5-1.7-3.2.9-1.8 2.2-3.3 3.7-4.8zm0 0c0-1.1.9-2 2-2 2.5 0 6 2 6 4 0 1.7-1.5 2.5-3.2 1.7-1.8-.9-3.3-2.2-4.8-3.7z"/></svg>
+              </div>
+              <div>
+                <span class="mf-label">Exhaust Unit A</span>
+                <strong class="mf-val" id="fan1-mini-rpm">2,555 RPM</strong>
+              </div>
+            </div>
+            <div class="mini-fan-pill">
+              <div class="mini-spinner" id="mini-fan-2">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c-1.1 0-2-.9-2-2 0-2.5 2-6 4-6 1.7 0 2.5 1.5 1.7 3.2C14.8 9 13.5 10.5 12 12zm0 0c0 1.1-.9 2-2 2-2.5 0-6-2-6-4 0-1.7 1.5-2.5 3.2-1.7C9 9.2 10.5 10.5 12 12zm0 0c1.1 0 2 .9 2 2 0 2.5-2 6-4 6-1.7 0-2.5-1.5-1.7-3.2.9-1.8 2.2-3.3 3.7-4.8zm0 0c0-1.1.9-2 2-2 2.5 0 6 2 6 4 0 1.7-1.5 2.5-3.2 1.7-1.8-.9-3.3-2.2-4.8-3.7z"/></svg>
+              </div>
+              <div>
+                <span class="mf-label">Exhaust Unit B</span>
+                <strong class="mf-val" id="fan2-mini-rpm">2,555 RPM</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Schedule Shortcut Banner -->
+      <div class="glass-card quick-shortcut-card" id="btn-quick-to-schedule" role="button" tabindex="0">
+        <div class="qs-left">
+          <div class="qs-icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 7 12 12 15 15"/>
+            </svg>
+          </div>
+          <div class="qs-copy">
+            <strong id="qb-threshold-text">Auto Thresholds: Start at 40°C &bull; Max at 58°C</strong>
+            <span id="qb-schedule-text">Schedule: Active (09:00 – 17:00)</span>
+          </div>
+        </div>
+        <span class="qs-action">Configure &rarr;</span>
+      </div>
+
+      <!-- 4 Compact Telemetry Metrics Strip -->
+      <div class="metrics-strip">
+        <div class="metric-tile">
+          <span class="metric-label">Inverter Status</span>
+          <strong class="metric-val val-safe" id="stat-inverter-state">Normal Operation</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Exhaust Rail</span>
+          <strong class="metric-val">12V DC</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Fan Power Draw</span>
+          <strong class="metric-val val-accent" id="stat-fan-watts">7.8 W</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">Phone Alerts</span>
+          <strong class="metric-val val-safe" id="stat-alerts-state">Armed (62°C)</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: FAN CONTROL & TELEMETRY CHART                           -->
+    <!-- ============================================================== -->
+    <section class="tab-content" id="view-fans">
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">MANUAL PWM OVERRIDE</span>
+            <h2 class="card-title">Exhaust Speed Control</h2>
+          </div>
+          <span class="status-pill pill-accent" id="manual-speed-display">65%</span>
+        </div>
+
+        <p class="card-desc">
+          Adjust the active exhaust fan array directly, or select a preset below to override Auto mode.
+        </p>
+
+        <div class="fan-control-panel">
+          <input type="range" class="modern-range range-lg" id="fan-speed-slider" min="0" max="100" value="65" step="5">
+          <div class="preset-pills-row">
+            <button class="btn-preset" data-val="0">0% Off</button>
+            <button class="btn-preset" data-val="25">25% Quiet</button>
+            <button class="btn-preset active" data-val="50">50% Med</button>
+            <button class="btn-preset" data-val="75">75% High</button>
+            <button class="btn-preset" data-val="100">100% Max</button>
+          </div>
+        </div>
+
+        <div class="dual-fan-cards">
+          <div class="fan-unit-card" id="fan-card-u">
+            <div class="turbine-stage">
+              <span class="vortex-pulse pulse-1"></span>
+              <span class="vortex-pulse pulse-2"></span>
+              <svg class="turbine-svg fan-disc" id="visual-fan-disc-1" viewBox="0 0 100 100" fill="none">
+                <defs>
+                  <linearGradient id="bladeGradU" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff8a4c"/>
+                    <stop offset="100%" stop-color="#ff4800"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="46" stroke="url(#bladeGradU)" stroke-width="2" stroke-dasharray="10 6" opacity="0.65"/>
+                <g fill="url(#bladeGradU)">
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(0 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(60 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(120 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(180 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(240 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(300 50 50)"/>
+                </g>
+              </svg>
+              <span class="turbine-hub-badge">U</span>
+            </div>
+            <div class="fan-unit-meta">
+              <div class="fan-unit-top">
+                <h4>Upper Exhaust Fan</h4>
+                <span class="fan-live-tag" id="fan1-live-tag">ACTIVE</span>
+              </div>
+              <p>12V DC High-Static &bull; Active Extraction</p>
+              <div class="fan-rpm-bar-row">
+                <strong id="card-fan1-rpm">2,555 RPM</strong>
+                <div class="fan-velocity-track">
+                  <div class="fan-velocity-fill" id="fan1-vel-fill" style="width: 65%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fan-unit-card" id="fan-card-d">
+            <div class="turbine-stage">
+              <span class="vortex-pulse pulse-1"></span>
+              <span class="vortex-pulse pulse-2"></span>
+              <svg class="turbine-svg fan-disc" id="visual-fan-disc-2" viewBox="0 0 100 100" fill="none">
+                <defs>
+                  <linearGradient id="bladeGradD" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#ff6b2b"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="46" stroke="url(#bladeGradD)" stroke-width="2" stroke-dasharray="10 6" opacity="0.65"/>
+                <g fill="url(#bladeGradD)">
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(30 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(90 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(150 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(210 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(270 50 50)"/>
+                  <path d="M50 50 C46 31, 34 16, 48 9 C56 15, 57 34, 50 50 Z" transform="rotate(330 50 50)"/>
+                </g>
+              </svg>
+              <span class="turbine-hub-badge">D</span>
+            </div>
+            <div class="fan-unit-meta">
+              <div class="fan-unit-top">
+                <h4>Lower Exhaust Fan</h4>
+                <span class="fan-live-tag" id="fan2-live-tag">ACTIVE</span>
+              </div>
+              <p>12V DC High-Static &bull; Active Extraction</p>
+              <div class="fan-rpm-bar-row">
+                <strong id="card-fan2-rpm">2,555 RPM</strong>
+                <div class="fan-velocity-track">
+                  <div class="fan-velocity-fill" id="fan2-vel-fill" style="width: 65%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-Time Rolling Chart -->
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">LIVE ROLLING TELEMETRY</span>
+            <h2 class="card-title">Temperature vs. Exhaust Fan Speed</h2>
+          </div>
+          <button id="btn-chart-clear" class="btn-ghost-sm">Clear</button>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="simple-chart" width="820" height="220"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span><i class="leg-line temp"></i> Heatsink Temp (°C)</span>
+          <span><i class="leg-line fan"></i> Exhaust Speed (%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: AUTO THRESHOLDS & DAILY SOLAR SCHEDULE                  -->
+    <!-- ============================================================== -->
+    <section class="tab-content" id="view-schedule">
+
+      <!-- Card 1: Auto Temperature Curve -->
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">INVERTER-STYLE TEMP CURVE + 3°C HYSTERESIS</span>
+            <h2 class="card-title">Auto Temperature Thresholds</h2>
+          </div>
+          <span class="status-pill pill-accent" id="active-profile-badge">Balanced Profile</span>
+        </div>
+
+        <p class="card-desc">
+          Tune when the active exhaust array wakes up and reaches 100% extraction. Set Start = Max for pure industrial ON/OFF mode.
+        </p>
+
+        <div class="profile-grid">
+          <button class="btn-thresh-preset" id="preset-thresh-aggressive">
+            <strong>Aggressive</strong>
+            <small>Start 36°C &bull; Max 52°C</small>
+          </button>
+          <button class="btn-thresh-preset active" id="preset-thresh-balanced">
+            <strong>Balanced</strong>
+            <small>Start 40°C &bull; Max 58°C</small>
+          </button>
+          <button class="btn-thresh-preset" id="preset-thresh-quiet">
+            <strong>Quiet / Eco</strong>
+            <small>Start 45°C &bull; Max 65°C</small>
+          </button>
+        </div>
+
+        <div class="thresh-grid">
+          <div class="thresh-box">
+            <div class="thresh-box-head">
+              <label for="thresh-start-slider">Fans Wake-Up</label>
+              <strong class="val-cool" id="thresh-start-val">40°C</strong>
+            </div>
+            <input type="range" class="modern-range" id="thresh-start-slider" min="30" max="48" value="40" step="1">
+            <small>Stays OFF below this temp (with 3°C hysteresis).</small>
+          </div>
+
+          <div class="thresh-box">
+            <div class="thresh-box-head">
+              <label for="thresh-max-slider">100% Full Suction</label>
+              <strong class="val-accent" id="thresh-max-val">58°C</strong>
+            </div>
+            <input type="range" class="modern-range" id="thresh-max-slider" min="50" max="70" value="58" step="1">
+            <small>Smooth linear ramp from 35% to 100%.</small>
+          </div>
+
+          <div class="thresh-box">
+            <div class="thresh-box-head">
+              <label for="thresh-alert-slider">Emergency Alert</label>
+              <strong class="val-danger" id="thresh-alert-val">62°C</strong>
+            </div>
+            <input type="range" class="modern-range" id="thresh-alert-slider" min="55" max="80" value="62" step="1">
+            <small>Triggers urgent Telegram alarm + 100% safety override.</small>
+          </div>
+        </div>
+
+        <!-- Dynamic Thermal Range Visualizer -->
+        <div class="thermal-bar-card">
+          <div class="thermal-bar-labels">
+            <span>Off (&lt; <strong id="bar-off-label">40°C</strong>)</span>
+            <span>Ramp (<strong id="bar-ramp-label">40°C – 58°C</strong>)</span>
+            <span>100% Max (&gt; <strong id="bar-turbo-label">58°C</strong>)</span>
+          </div>
+          <div class="range-track">
+            <div class="range-seg seg-off" id="seg-off" style="width: 33%;"></div>
+            <div class="range-seg seg-ramp" id="seg-ramp" style="width: 40%;"></div>
+            <div class="range-seg seg-max" id="seg-max" style="width: 27%;"></div>
+            <div class="range-live-pin" id="range-live-pin" style="left: 46%;">
+              <span class="pin-text" id="range-pin-text">46°C</span>
+              <span class="pin-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-save-thresholds" class="btn-primary">Save &amp; Sync Thresholds to ESP32</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Daily Solar Schedule (DS3231 RTC) -->
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">OFFLINE DS3231 RTC CLOCK</span>
+            <h2 class="card-title">Daily Solar Schedule</h2>
+          </div>
+          <label class="ios-switch" title="Enable Daily Schedule">
+            <input type="checkbox" id="sched-master-enable" checked>
+            <span class="ios-slider"></span>
+            <span class="ios-switch-label" id="sched-enable-label">Active</span>
+          </label>
+        </div>
+
+        <div class="sched-live-card">
+          <div class="sched-clock-wrap">
+            <strong id="sched-clock-display">12:30:00 PM</strong>
+            <span>Jaffna Solar Time (UTC+5:30)</span>
+          </div>
+          <p id="sched-state-summary">Daytime Solar Window Active: Exhaust fans following Smart Auto curve.</p>
+        </div>
+
+        <div class="sched-form-grid">
+          <div class="field-group">
+            <label for="sched-start-time">Daytime Start</label>
+            <input type="time" id="sched-start-time" value="09:00">
+          </div>
+          <div class="field-group">
+            <label for="sched-end-time">Daytime End</label>
+            <input type="time" id="sched-end-time" value="17:00">
+          </div>
+          <div class="field-group">
+            <label for="sched-day-action">Daytime Action</label>
+            <select id="sched-day-action">
+              <option value="auto" selected>Auto Smart Curve</option>
+              <option value="turbo">Force 100% Turbo</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="sched-night-action">Nighttime Action</label>
+            <select id="sched-night-action">
+              <option value="off" selected>Fans OFF (0%)</option>
+              <option value="eco">Quiet Eco (25%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-save-schedule" class="btn-primary">Save &amp; Sync Schedule to ESP32</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 4: SYSTEM ALERTS & NATIVE NOTIFICATIONS                    -->
+    <!-- ============================================================== -->
+    <section class="tab-content" id="view-alerts">
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">RAILWAY CLOUD &amp; NATIVE APP ALERTS</span>
+            <h2 class="card-title">Thermal Alerts &amp; Notifications</h2>
+          </div>
+          <span class="status-pill pill-safe" id="notif-perm-badge">Ready</span>
+        </div>
+
+        <div class="alerts-grid">
+          <div class="alerts-form-panel">
+            <div class="field-group">
+              <div class="thresh-box-head">
+                <label for="cfg-alert-temp">High-Temp Alarm Threshold</label>
+                <strong class="val-accent" id="cfg-alert-temp-display">62°C</strong>
+              </div>
+              <input type="range" class="modern-range" id="cfg-alert-temp" min="45" max="80" value="62" step="1">
+              <small class="card-desc">Triggers a native pop-up notification and forces 100% exhaust extraction if reached.</small>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-enable-notif" class="btn-primary">Enable Phone / Desktop Pop-Ups</button>
+              <button id="btn-test-alert" class="btn-secondary">Test Pop-Up</button>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-save-alerts" class="btn-secondary">Save &amp; Sync Threshold to ESP32</button>
+            </div>
+          </div>
+
+          <div class="alerts-guide-panel">
+            <h3>Automatic Protection Alerts</h3>
+            <ol class="clean-steps">
+              <li><strong>High-Temp Spike:</strong> Instant notification if the inverter heatsink reaches your alarm threshold.</li>
+              <li><strong>Sensor Fault Watchdog:</strong> Immediate alert if the DS18B20 probe disconnects (exhaust locks to 100%).</li>
+              <li><strong>Install as App (PWA):</strong> Open your Railway URL in Chrome/Safari and tap <strong>Add to Home Screen</strong> for a fullscreen app icon.</li>
+            </ol>
+            <div class="recent-log-wrap">
+              <h4>Live System Event Log</h4>
+              <ul class="alert-log-list" id="telegram-log-list">
+                <li class="alert-log-item">
+                  <span class="log-time">Now</span>
+                  <span>Controller active. Heatsink temperature safe.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 5: SYSTEM GUIDE                                            -->
+    <!-- ============================================================== -->
+    <section class="tab-content" id="view-help">
+      <div class="glass-card">
+        <div class="card-head">
+          <div>
+            <span class="card-kicker">ENGINEERING &amp; WORKFLOW</span>
+            <h2 class="card-title">How SolarCool 25kW Works</h2>
+          </div>
+          <span class="status-pill pill-safe">Warranty Safe</span>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Active Exhaust Extraction</h3>
+            <p>
+              The inverter's internal fan draws ambient air through the <strong>top-right intake corner</strong> and expels heat through the <strong>left exhaust vent</strong>. Our external wall-mounted plenum seals gently against the exhaust vent with closed-cell foam and uses a <strong>dual 12V exhaust fan array</strong> to accelerate hot-air extraction.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3>2. Physical 3-Mode Button &amp; 16×2 LCD</h3>
+            <p>
+              Press the hardware button anytime to cycle modes (with a cute confirmation beep): <strong>1st push</strong> = 100% Manual Boost, <strong>2nd push</strong> = Auto Temp Curve, <strong>3rd push</strong> = Daily Solar Schedule driven by the offline DS3231 RTC clock.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Hardware Fail-Safe Protection</h3>
+            <p>
+              The 2N3904 + IRFZ44N driver is intentionally fail-safe: if the ESP32 ever loses power or the DS18B20 probe disconnects, the exhaust fan array automatically runs at <strong>100% full speed</strong> so the 25kW inverter stays protected.
+            </p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Zero Warranty Voiding</h3>
+            <p>
+              No drilling, clamping, or tapping into high-voltage inverter internals. All monitoring uses the external DS18B20 heatsink probe and real fan RPM telemetry.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Mobile Bottom Dock (Inspired by Reference 1 & 2) -->
+  <footer class="mobile-dock-wrap">
+    <nav class="mobile-dock" aria-label="Mobile Navigation">
+      <button class="mobile-nav-btn active" data-tab="home" title="Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="fans" title="Fan Control">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a4 4 0 0 1 3 6.5M22 12a4 4 0 0 1-6.5 3M12 22a4 4 0 0 1-3-6.5M2 12a4 4 0 0 1 6.5-3"/></svg>
+        <span>Fans</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="schedule" title="Schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>Schedule</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="alerts" title="Alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="help" title="Guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Guide</span>
+      </button>
+    </nav>
+  </footer>
+
+  <!-- ESP32 Connection Modal -->
+  <div class="modal-backdrop" id="modal-conn" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Connection Settings</h3>
+        <button class="btn-close-modal" id="btn-close-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="card-desc">Choose how this app connects to your SolarCool 25kW controller.</p>
+        <div class="field-group">
+          <label for="select-mode">Connection Type</label>
+          <select id="select-mode">
+            <option value="firebase">SolarCool Cloud (Anywhere — Private)</option>
+            <option value="esp">Direct Home Wi-Fi (Local IP)</option>
+          </select>
+        </div>
+        <div class="field-group" id="esp-ip-group" style="display: none;">
+          <label for="input-esp-ip">Controller Local IP (shown on 16×2 LCD)</label>
+          <input type="text" id="input-esp-ip" placeholder="192.168.8.105" value="192.168.8.105">
+        </div>
+        <div id="firebase-config-group" style="display: none; flex-direction: column; gap: 10px;">
+          <!-- Shown when already signed in (Zero credentials visible!) -->
+          <div id="fb-signed-in-box" style="display: none; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--safe-soft); border: 1px solid rgba(34,197,94,0.3);">
+            <span style="font-size: 0.84rem; font-weight: 700; color: var(--safe);">Signed In Securely</span>
+            <button type="button" id="btn-fb-signout" class="btn-ghost-sm">Sign Out</button>
+          </div>
+          <!-- Shown ONLY before first sign-in (Password is NEVER saved!) -->
+          <div id="fb-login-fields" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="field-group">
+              <label for="input-fb-email">Family Account Email</label>
+              <input type="email" id="input-fb-email" placeholder="Enter email" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label for="input-fb-pass">Password</label>
+              <input type="password" id="input-fb-pass" placeholder="Enter password" autocomplete="off">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-save-conn" class="btn-primary">Apply Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="app-toast" id="nitro-toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

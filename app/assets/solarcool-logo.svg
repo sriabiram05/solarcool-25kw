@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%" fill="none">
+  <defs>
+    <linearGradient id="sc-sun-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffa600"/>
+      <stop offset="55%" stop-color="#ff5500"/>
+      <stop offset="100%" stop-color="#ff1744"/>
+    </linearGradient>
+    <linearGradient id="sc-blade-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="100%" stop-color="#0088ff"/>
+    </linearGradient>
+    <linearGradient id="sc-blade-orange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9900"/>
+      <stop offset="100%" stop-color="#ff3b00"/>
+    </linearGradient>
+    <radialGradient id="sc-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5500" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ff5500" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ambient Glow Behind Logo -->
+  <circle cx="50" cy="50" r="48" fill="url(#sc-glow)" />
+
+  <!-- Radiant Solar Sunburst Rays -->
+  <g stroke="url(#sc-sun-grad)" stroke-width="2.8" stroke-linecap="round">
+    <line x1="50" y1="4" x2="50" y2="13" />
+    <line x1="50" y1="87" x2="50" y2="96" />
+    <line x1="4" y1="50" x2="13" y2="50" />
+    <line x1="87" y1="50" x2="96" y2="50" />
+    <line x1="17" y1="17" x2="24" y2="24" />
+    <line x1="76" y1="76" x2="83" y2="83" />
+    <line x1="17" y1="83" x2="24" y2="76" />
+    <line x1="76" y1="24" x2="83" y2="17" />
+  </g>
+
+  <!-- Sun Corona Precision Tech Ring -->
+  <circle cx="50" cy="50" r="33" stroke="url(#sc-sun-grad)" stroke-width="1.8" stroke-dasharray="5, 3" opacity="0.6"/>
+
+  <!-- 4-Blade Aerodynamic Turbine Vortex Cooler Impeller -->
+  <g>
+    <!-- Blade 1: Top (Cyan Vortex) -->
+    <path d="M 50 50 C 47 33, 36 22, 52 18 C 59 25, 57 40, 50 50 Z" fill="url(#sc-blade-cyan)" />
+    <!-- Blade 2: Right (Solar Orange Vortex) -->
+    <path d="M 50 50 C 67 47, 78 36, 82 52 C 75 59, 60 57, 50 50 Z" fill="url(#sc-blade-orange)" />
+    <!-- Blade 3: Bottom (Cyan Vortex) -->
+    <path d="M 50 50 C 53 67, 64 78, 48 82 C 41 75, 43 60, 50 50 Z" fill="url(#sc-blade-cyan)" />
+    <!-- Blade 4: Left (Solar Orange Vortex) -->
+    <path d="M 50 50 C 33 53, 22 64, 18 48 C 25 41, 40 43, 50 50 Z" fill="url(#sc-blade-orange)" />
+  </g>
+
+  <!-- Turbine Central Core Hub -->
+  <circle cx="50" cy="50" r="9.5" fill="#08090d" stroke="url(#sc-sun-grad)" stroke-width="2.5" />
+  <circle cx="50" cy="50" r="4.2" fill="#00f0ff" />
+</svg>
