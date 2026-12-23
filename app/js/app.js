@@ -969,7 +969,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const gatePassInput = document.getElementById('gate-password');
   const gateErrorBox = document.getElementById('gate-error');
   const btnGateSignIn = document.getElementById('btn-gate-signin');
+  const btnToggleGatePass = document.getElementById('btn-toggle-gate-pass');
+  const fbLastSyncEl = document.getElementById('fb-last-sync');
   let espPollTimer = null;
+  let lastSyncTime = null;
+
+  if (btnToggleGatePass && gatePassInput) {
+    btnToggleGatePass.addEventListener('click', () => {
+      const isHidden = gatePassInput.type === 'password';
+      gatePassInput.type = isHidden ? 'text' : 'password';
+      const eyeOpen = btnToggleGatePass.querySelector('.eye-open');
+      const eyeClosed = btnToggleGatePass.querySelector('.eye-closed');
+      if (eyeOpen) eyeOpen.style.display = isHidden ? 'none' : 'block';
+      if (eyeClosed) eyeClosed.style.display = isHidden ? 'block' : 'none';
+    });
+  }
+
+  function updateLastSyncLabel() {
+    if (!fbLastSyncEl) return;
+    if (!lastSyncTime) {
+      fbLastSyncEl.textContent = 'Waiting for ESP32 sync...';
+      return;
+    }
+    const sec = Math.max(0, Math.round((Date.now() - lastSyncTime) / 1000));
+    fbLastSyncEl.textContent = sec < 5
+      ? 'ESP32 synced just now'
+      : `Last ESP32 sync: ${sec}s ago`;
+  }
+  setInterval(updateLastSyncLabel, 2000);
 
   function unlockDashboard() {
     document.body.classList.remove('auth-locked');
@@ -1152,6 +1179,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyRemoteTelemetry(data) {
+    lastSyncTime = Date.now();
+    updateLastSyncLabel();
     if (typeof data.temp === 'number') {
       state.temp = data.temp;
     }

@@ -68,8 +68,10 @@
   --text-secondary: #5c6370;
   --text-muted: #8a92a1;
 
-  --dock-bg: #18191d;
-  --dock-text: #a1a7b3;
+  --dock-bg: rgba(255, 255, 255, 0.94);
+  --dock-text: #5c6370;
+  --dock-border: rgba(17, 19, 24, 0.10);
+  --dock-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
   --shadow-card: 0 12px 32px rgba(17, 24, 39, 0.06);
   --shadow-soft: 0 4px 14px rgba(17, 24, 39, 0.05);
   --track-bg: rgba(17, 19, 24, 0.09);
@@ -272,8 +274,9 @@ html, body {
   width: 48px;
   height: 48px;
   background: var(--surface-card-solid);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  color: var(--accent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -967,17 +970,18 @@ html, body {
   color: var(--text-primary);
 }
 
-/* High-Contrast Feature Shortcut Bar (Inspired by Reference Dark Optimization Banner) */
+/* Adaptive Feature Shortcut Bar (Matches Dark & Light Theme Cleanly) */
 .quick-shortcut-card {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px;
+  padding: 18px 22px;
   border-radius: 22px;
   cursor: pointer;
-  background: #141519;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f7f5f2;
+  background: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
 }
 .quick-shortcut-card:hover {
   border-color: var(--accent);
@@ -992,8 +996,8 @@ html, body {
   width: 42px;
   height: 42px;
   border-radius: 14px;
-  background: rgba(255, 107, 43, 0.18);
-  color: #ff7a3d;
+  background: var(--accent-soft);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1006,15 +1010,15 @@ html, body {
 .qs-copy strong {
   display: block;
   font-size: 0.94rem;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 .qs-copy strong em {
   font-style: normal;
-  color: #ff7a3d;
+  color: var(--accent);
 }
 .qs-copy span {
   font-size: 0.8rem;
-  color: #a1a7b3;
+  color: var(--text-secondary);
 }
 .qs-action {
   font-size: 0.82rem;
@@ -1680,10 +1684,11 @@ html, body {
   gap: 6px;
   background: var(--dock-bg);
   backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--dock-border, rgba(255, 255, 255, 0.1));
   border-radius: 999px;
   padding: 7px 10px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--dock-shadow, 0 14px 34px rgba(0, 0, 0, 0.42));
 }
 
 .mobile-nav-btn {
@@ -1840,15 +1845,32 @@ html, body {
   }
   .theme-fab {
     right: 16px;
-    bottom: 92px;
-    width: 44px;
-    height: 44px;
+    bottom: 98px;
+    width: 46px;
+    height: 46px;
   }
   body.auth-locked .theme-fab {
     bottom: 22px;
   }
+  .mode-pill-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 18px;
+  }
+  .mode-pill {
+    justify-content: center;
+    padding: 9px 4px;
+    font-size: 0.74rem;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .hide-mobile {
+    display: none;
+  }
   .dashboard-bento,
-  .metrics-strip,
   .profile-grid,
   .thresh-grid,
   .sched-form-grid,
@@ -1856,6 +1878,25 @@ html, body {
   .guide-grid,
   .dual-fan-cards {
     grid-template-columns: 1fr;
+  }
+  .metrics-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric-tile {
+    padding: 14px 14px;
+    border-radius: 18px;
+  }
+  .metric-val {
+    font-size: 0.96rem;
+  }
+  .quick-shortcut-card {
+    padding: 16px;
+    gap: 12px;
+  }
+  .qs-action {
+    padding: 8px 13px;
+    font-size: 0.76rem;
   }
   .airflow-card {
     grid-column: span 1;
@@ -1989,4 +2030,31 @@ body.auth-locked .auth-gate {
   font-size: 0.74rem;
   color: var(--text-muted);
   line-height: 1.4;
+}
+
+.pass-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pass-input-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+.btn-eye-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: color 0.2s ease;
+}
+.btn-eye-toggle:hover {
+  color: var(--accent);
 }
